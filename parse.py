@@ -517,6 +517,12 @@ def generate_index_html(offers, cv_text, lm1_text, lm2_text, output_file):
             color: var(--text-main);
         }}
 
+        #btn-clear-db:hover {{
+            border-color: #EF4444 !important;
+            color: #F87171 !important;
+            background: rgba(239, 68, 68, 0.15) !important;
+        }}
+
         /* Recherches Sauvegardées */
         .saved-searches-list {{
             display: flex;
@@ -1254,6 +1260,7 @@ def generate_index_html(offers, cv_text, lm1_text, lm2_text, output_file):
                 <div class="toolbar-right">
                     <button class="btn-action-global" id="btn-mark-all-read">Tout marquer comme lu</button>
                     <button class="btn-action-global" id="btn-export-backup">Exporter Sauvegarde</button>
+                    <button class="btn-action-global" id="btn-clear-db" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2); color: #F87171;">Vider la base</button>
                     <select class="sort-select" id="sort-select">
                         <option value="date-desc">Plus récent d'abord</option>
                         <option value="date-asc">Plus ancien d'abord</option>
@@ -1486,6 +1493,14 @@ def generate_index_html(offers, cv_text, lm1_text, lm2_text, output_file):
             }});
 
             document.getElementById('btn-export-backup').addEventListener('click', exportBackup);
+            document.getElementById('btn-clear-db').addEventListener('click', () => {{
+                if (confirm("Êtes-vous sûr de vouloir vider TOUTES les offres de la base ? Cette action est irréversible (sauf si vous avez une sauvegarde).")) {{
+                    offers = [];
+                    saveToStorage();
+                    buildContractFilter();
+                    render();
+                }}
+            }});
 
             // Drawer Close
             document.getElementById('drawer-close-btn').addEventListener('click', closeDrawer);
@@ -2331,21 +2346,11 @@ if __name__ == "__main__":
         "c:/Users/Quentin/Documents/cdi/tools/engagement-jeunes/Nouveau Document texte.txt"
     ]
     
-    src_file = None
-    for cand in candidates:
-        if os.path.exists(cand):
-            src_file = cand
-            break
-            
-    if not src_file:
-        print("Error: No source HTML file found in candidate list.")
-        offers = []
-    else:
-        print(f"Parsing initial job offers HTML file from: {src_file}")
-        offers = parse_user_file(src_file)
-        
+    # Start with an empty database by default as requested.
+    # Users can import their HTML files via drag-and-drop on the page.
+    offers = []
     dest_file = "c:/Users/Quentin/Documents/cdi/tools/engagement-jeunes/index.html"
-    print(f"Successfully extracted {len(offers)} offers.")
+    print("Starting with an empty offers list.")
     
     print("Generating the dashboard page...")
     generate_index_html(offers, cv_text, lm1_text, lm2_text, dest_file)
