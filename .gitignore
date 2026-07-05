@@ -1,0 +1,13 @@
+# Temporary and build folders
+dist/
+test.html
+test.txt
+__pycache__/
+
+# Personal documents to prevent public exposure
+*.pdf
+*.odt
+
+# Agent configuration directories
+.gemini/
+.agents/
